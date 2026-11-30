@@ -1,0 +1,257 @@
+{
+  "entities": {
+    "TournamentSettings": {
+      "title": "TournamentSettings",
+      "description": "Dynamic tournament-wide configuration managed by the Founder & CEO.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Settings document ID (tournament).",
+          "enum": ["tournament"],
+          "minLength": 10,
+          "maxLength": 20
+        },
+        "tournamentName": {
+          "type": "string",
+          "description": "Primary tournament brand name.",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "founderName": {
+          "type": "string",
+          "description": "Founder & CEO display name.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "heroHeadline": {
+          "type": "string",
+          "description": "Main hero headline on the public portal.",
+          "minLength": 4,
+          "maxLength": 100
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "description": "Hero subheadline description.",
+          "minLength": 4,
+          "maxLength": 240
+        },
+        "announcementBanner": {
+          "type": "string",
+          "description": "Optional live announcement text shown across the portal.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "defaultMaxPlayers": {
+          "type": "number",
+          "description": "Default roster cap for newly added teams."
+        },
+        "registrationGlobalOpen": {
+          "type": "boolean",
+          "description": "Master switch allowing player registrations across open teams."
+        },
+        "initialized": {
+          "type": "boolean",
+          "description": "Indicates initial tournament state has been seeded."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last settings update."
+        }
+      },
+      "required": [
+        "id",
+        "tournamentName",
+        "founderName",
+        "heroHeadline",
+        "heroSubtitle",
+        "announcementBanner",
+        "defaultMaxPlayers",
+        "registrationGlobalOpen",
+        "initialized",
+        "updatedAt"
+      ]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "A JPL cricket tournament team managed dynamically by the CEO.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique team slug identifier.",
+          "minLength": 2,
+          "maxLength": 60,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Official team display name.",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "shortCode": {
+          "type": "string",
+          "description": "Short franchise code.",
+          "minLength": 2,
+          "maxLength": 6
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Team motto or description managed by the CEO.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Team logo/emblem asset path or URL.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "maxPlayers": {
+          "type": "number",
+          "description": "Maximum allowed players for this team (1 to 50)."
+        },
+        "playerCount": {
+          "type": "number",
+          "description": "Current number of registered players."
+        },
+        "registrationOpen": {
+          "type": "boolean",
+          "description": "Whether player registration is currently open for this team."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display order index."
+        },
+        "createdByCeo": {
+          "type": "boolean",
+          "description": "Marks teams created or verified by CEO."
+        },
+        "lastRegistrationId": {
+          "type": "string",
+          "description": "Document ID of the most recent atomic registration.",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last team update."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "shortCode",
+        "tagline",
+        "imageUrl",
+        "maxPlayers",
+        "playerCount",
+        "registrationOpen",
+        "order",
+        "createdByCeo",
+        "updatedAt"
+      ]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "Player tournament registration containing only player name and selected team.",
+      "type": "object",
+      "properties": {
+        "playerName": {
+          "type": "string",
+          "description": "Registered player full name.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "teamId": {
+          "type": "string",
+          "description": "Identifier of the selected team.",
+          "minLength": 2,
+          "maxLength": 60,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teamName": {
+          "type": "string",
+          "description": "Name of the selected team.",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the player registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the CEO last edited the registration."
+        }
+      },
+      "required": [
+        "playerName",
+        "teamId",
+        "teamName",
+        "createdAt"
+      ]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized JPL executive administrator record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Verified Google account email.",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "name": {
+          "type": "string",
+          "description": "Administrator display name.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "role": {
+          "type": "string",
+          "description": "Administrative role.",
+          "enum": ["ceo", "admin"],
+          "minLength": 3,
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when admin access was granted."
+        }
+      },
+      "required": [
+        "email",
+        "name",
+        "role",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/TournamentSettings" },
+      "description": "CEO-editable global tournament settings and announcement state."
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/Team" },
+      "description": "Dynamic JPL tournament teams created and managed by the CEO."
+    },
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/Registration" },
+      "description": "Individual player registrations; readable, editable, and deletable only by the CEO."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Authorized CEO/admin UID lookup table."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "JPL",
+  "description": "JPL Cricket Tournament — Official Player Registration and CEO Management Portal led by Founder & CEO Anirudh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

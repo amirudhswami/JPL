@@ -1,0 +1,315 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        (
+          request.auth.token.email == 'swamikrishna164@gmail.com' ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isInitialSeedTeam(teamId) {
+      return teamId in ['swami-kings-xi', 'choudhary-club'];
+    }
+
+    function isValidTournamentSettings(data) {
+      return data.keys().hasAll([
+          'id',
+          'tournamentName',
+          'founderName',
+          'heroHeadline',
+          'heroSubtitle',
+          'announcementBanner',
+          'defaultMaxPlayers',
+          'registrationGlobalOpen',
+          'initialized',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'tournamentName',
+          'founderName',
+          'heroHeadline',
+          'heroSubtitle',
+          'announcementBanner',
+          'defaultMaxPlayers',
+          'registrationGlobalOpen',
+          'initialized',
+          'updatedAt'
+        ]) &&
+        data.id is string &&
+        data.id == 'tournament' &&
+        data.tournamentName is string &&
+        data.tournamentName.size() >= 2 &&
+        data.tournamentName.size() <= 40 &&
+        data.founderName is string &&
+        data.founderName.size() >= 2 &&
+        data.founderName.size() <= 60 &&
+        data.heroHeadline is string &&
+        data.heroHeadline.size() >= 4 &&
+        data.heroHeadline.size() <= 100 &&
+        data.heroSubtitle is string &&
+        data.heroSubtitle.size() >= 4 &&
+        data.heroSubtitle.size() <= 240 &&
+        data.announcementBanner is string &&
+        data.announcementBanner.size() <= 160 &&
+        data.defaultMaxPlayers is int &&
+        data.defaultMaxPlayers >= 1 &&
+        data.defaultMaxPlayers <= 50 &&
+        data.registrationGlobalOpen is bool &&
+        data.initialized is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTeam(data, teamId) {
+      return data.keys().hasAll([
+          'id',
+          'name',
+          'shortCode',
+          'tagline',
+          'maxPlayers',
+          'playerCount',
+          'registrationOpen',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'name',
+          'shortCode',
+          'tagline',
+          'imageUrl',
+          'maxPlayers',
+          'playerCount',
+          'registrationOpen',
+          'order',
+          'createdByCeo',
+          'lastRegistrationId',
+          'updatedAt'
+        ]) &&
+        data.id is string &&
+        data.id == teamId &&
+        data.id.size() >= 2 &&
+        data.id.size() <= 60 &&
+        data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.name is string &&
+        data.name.size() >= 2 &&
+        data.name.size() <= 50 &&
+        data.shortCode is string &&
+        data.shortCode.size() >= 2 &&
+        data.shortCode.size() <= 6 &&
+        data.tagline is string &&
+        data.tagline.size() >= 2 &&
+        data.tagline.size() <= 120 &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 500)) &&
+        data.maxPlayers is int &&
+        data.maxPlayers >= 1 &&
+        data.maxPlayers <= 50 &&
+        data.playerCount is int &&
+        data.playerCount >= 0 &&
+        data.playerCount <= data.maxPlayers &&
+        data.registrationOpen is bool &&
+        (!('order' in data) || (data.order is int && data.order >= 0 && data.order <= 1000)) &&
+        (!('createdByCeo' in data) || data.createdByCeo is bool) &&
+        data.updatedAt is timestamp &&
+        (!('lastRegistrationId' in data) || isValidId(data.lastRegistrationId));
+    }
+
+    function isValidRegistrationCreate(data) {
+      return data.keys().hasAll(['playerName', 'teamId', 'teamName', 'createdAt']) &&
+        data.keys().hasOnly(['playerName', 'teamId', 'teamName', 'createdAt']) &&
+        data.playerName is string &&
+        data.playerName.size() >= 2 &&
+        data.playerName.size() <= 60 &&
+        data.teamId is string &&
+        data.teamId.size() >= 2 &&
+        data.teamId.size() <= 60 &&
+        data.teamId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.teamName is string &&
+        data.teamName.size() >= 2 &&
+        data.teamName.size() <= 50 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidRegistrationUpdate(data) {
+      return data.keys().hasAll(['playerName', 'teamId', 'teamName', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['playerName', 'teamId', 'teamName', 'createdAt', 'updatedAt']) &&
+        data.playerName is string &&
+        data.playerName.size() >= 2 &&
+        data.playerName.size() <= 60 &&
+        data.teamId is string &&
+        data.teamId.size() >= 2 &&
+        data.teamId.size() <= 60 &&
+        data.teamId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.teamName is string &&
+        data.teamName.size() >= 2 &&
+        data.teamName.size() <= 50 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'name', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'name', 'role', 'createdAt']) &&
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 120 &&
+        data.name is string &&
+        data.name.size() >= 2 &&
+        data.name.size() <= 60 &&
+        data.role is string &&
+        data.role in ['ceo', 'admin'] &&
+        data.role.size() >= 3 &&
+        data.role.size() <= 10 &&
+        data.createdAt is timestamp;
+    }
+
+    function isGlobalRegistrationAllowed() {
+      return !exists(/databases/$(database)/documents/settings/tournament) ||
+        get(/databases/$(database)/documents/settings/tournament).data.registrationGlobalOpen == true;
+    }
+
+    function canRegisterInTeam(regId, teamId, teamName, allowClosedForAdmin) {
+      let teamBefore = get(/databases/$(database)/documents/teams/$(teamId)).data;
+      let teamAfter = getAfter(/databases/$(database)/documents/teams/$(teamId)).data;
+      return (allowClosedForAdmin || (teamBefore.registrationOpen == true && isGlobalRegistrationAllowed())) &&
+        teamBefore.playerCount < teamBefore.maxPlayers &&
+        teamBefore.name == teamName &&
+        teamAfter.playerCount == teamBefore.playerCount + 1 &&
+        teamAfter.lastRegistrationId == regId;
+    }
+
+    function isAtomicTeamIncrement(teamId, regId) {
+      let regAfter = getAfter(/databases/$(database)/documents/registrations/$(regId)).data;
+      return !exists(/databases/$(database)/documents/registrations/$(regId)) &&
+        regAfter.teamId == teamId;
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'tournament';
+      allow list: if isAdmin() || request.query.limit <= 5;
+      allow create, update: if isAdmin() &&
+        isValidId(settingId) &&
+        settingId == 'tournament' &&
+        isValidTournamentSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /teams/{teamId} {
+      // Teams expose only non-PII public tournament slot counters and team info
+      allow get: if isValidId(teamId);
+      allow list: if request.query.limit <= 50;
+
+      allow create: if isValidId(teamId) &&
+        isValidTeam(incoming(), teamId) &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isInitialSeedTeam(teamId) &&
+            !exists(/databases/$(database)/documents/settings/tournament) &&
+            !('lastRegistrationId' in incoming()) &&
+            incoming().playerCount == 0 &&
+            incoming().registrationOpen == true &&
+            incoming().maxPlayers == 13
+          )
+        );
+
+      allow update: if isValidId(teamId) &&
+        isValidTeam(incoming(), teamId) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name',
+              'shortCode',
+              'tagline',
+              'imageUrl',
+              'maxPlayers',
+              'playerCount',
+              'registrationOpen',
+              'order',
+              'createdByCeo',
+              'lastRegistrationId',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'playerCount',
+              'registrationOpen',
+              'lastRegistrationId',
+              'updatedAt'
+            ]) &&
+            isGlobalRegistrationAllowed() &&
+            existing().registrationOpen == true &&
+            existing().playerCount < existing().maxPlayers &&
+            incoming().playerCount == existing().playerCount + 1 &&
+            incoming().registrationOpen == (incoming().playerCount < existing().maxPlayers) &&
+            'lastRegistrationId' in incoming() &&
+            isAtomicTeamIncrement(teamId, incoming().lastRegistrationId)
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(teamId);
+    }
+
+    match /registrations/{registrationId} {
+      // Strictly CEO-only read, list, update, and delete
+      allow get: if isValidId(registrationId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(registrationId) &&
+        isValidRegistrationCreate(incoming()) &&
+        incoming().createdAt == request.time &&
+        canRegisterInTeam(registrationId, incoming().teamId, incoming().teamName, isAdmin());
+
+      allow update: if isAdmin() &&
+        isValidId(registrationId) &&
+        isValidRegistrationUpdate(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'playerName',
+          'teamId',
+          'teamName',
+          'updatedAt'
+        ]) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(registrationId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId) && isAdmin() && isValidAdmin(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(adminId) && isAdmin() && isValidAdmin(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+  }
+}
